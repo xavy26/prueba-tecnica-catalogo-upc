@@ -6,3 +6,10 @@ backend/tsconfig*.json
 backend/test/jest-e2e.json
 backend/package.json
 backend/package-lock.json
+frontend/public
+frontend/src/app/favicon.ico
+frontend/package.json
+frontend/package-lock.json
+frontend/tsconfig.json
+frontend/eslint.config.mjs
+frontend/next.config.ts
