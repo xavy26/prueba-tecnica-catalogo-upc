@@ -22,6 +22,34 @@ services:
       timeout: 3s
       retries: 10
 
+  # Opcional: la API NestJS en contenedor. Se levanta con:
+  #   docker compose --profile api up -d --build
+  # Su healthcheck usa GET /health (HU-E2): comprueba la API y la conexión a PostgreSQL.
+  api:
+    profiles: ["api"]
+    build: ./backend
+    container_name: prueba-upc-api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@db:5432/${POSTGRES_DB:-productos_upc}
+      JWT_SECRET: ${JWT_SECRET:-cambia-este-secreto}
+      EXPOSE_ERROR_DETAILS: ${EXPOSE_ERROR_DETAILS:-true}
+      CSV_PATH: /data/productos.csv
+      TZ: UTC
+    volumes:
+      - ./data:/data:ro
+    ports:
+      - "${PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+
   # Opcional: cliente web para inspeccionar la base de datos.
   # Se levanta con: docker compose --profile tools up -d
   adminer:
