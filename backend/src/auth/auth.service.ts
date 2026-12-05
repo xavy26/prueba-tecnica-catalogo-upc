@@ -20,7 +20,8 @@ export class AuthService {
   resolveSecret(header: string | string[] | undefined): string {
     const expected = this.config.getOrThrow<string>('JWT_SECRET');
     const received = Array.isArray(header) ? header[0] : header;
-    if (!received) throw new UnauthorizedException('Falta el header X-Jwt-Secret');
+    if (!received)
+      throw new UnauthorizedException('Falta el header X-Jwt-Secret');
     const a = Buffer.from(received);
     const b = Buffer.from(expected);
     if (a.length !== b.length || !timingSafeEqual(a, b)) {
@@ -37,9 +38,14 @@ export class AuthService {
     const secret = this.resolveSecret(secretHeader);
     const user = await this.users.findByUsername(username);
     if (!user) throw new UnauthorizedException('El usuario no existe');
-    if (user.password !== password) throw new UnauthorizedException('La contraseña es incorrecta');
+    if (user.password !== password)
+      throw new UnauthorizedException('La contraseña es incorrecta');
 
-    const payload: AuthPayload = { sub: user.id, username: user.username, role: user.role };
+    const payload: AuthPayload = {
+      sub: user.id,
+      username: user.username,
+      role: user.role,
+    };
     // Sin expiresIn: el token no expira. Algoritmo fijo HS256.
     return { accessToken: jwt.sign(payload, secret, { algorithm: 'HS256' }) };
   }
@@ -48,15 +54,17 @@ export class AuthService {
   verify(token: string, secret: string): AuthPayload {
     try {
       const decoded = jwt.verify(token, secret, { algorithms: ['HS256'] });
+      if (typeof decoded === 'string') throw new Error('payload inválido');
+      const { sub, username, role } = decoded as Partial<AuthPayload>;
       if (
-        typeof decoded === 'string' ||
-        typeof decoded.sub !== 'number' ||
-        typeof decoded['username'] !== 'string' ||
-        !ROLES.includes(decoded['role'])
+        typeof sub !== 'number' ||
+        typeof username !== 'string' ||
+        typeof role !== 'string' ||
+        !(ROLES as readonly string[]).includes(role)
       ) {
         throw new Error('payload inválido');
       }
-      return { sub: decoded.sub, username: decoded['username'], role: decoded['role'] };
+      return { sub, username, role };
     } catch {
       throw new UnauthorizedException('Token inválido');
     }

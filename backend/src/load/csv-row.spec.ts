@@ -1,17 +1,27 @@
 import { parseCsv, parseIsoUtc, sameProduct, validateRow } from './csv-row';
 
 const ok = [
-  '1', 'Leche Entera 1L', '778100434956', 'LAC', 'LAC-LEC',
-  '2026-01-19T13:52:50Z', '2026-01-31T14:36:50Z', 'mrivera', 'kmartinez',
+  '1',
+  'Leche Entera 1L',
+  '778100434956',
+  'LAC',
+  'LAC-LEC',
+  '2026-01-19T13:52:50Z',
+  '2026-01-31T14:36:50Z',
+  'mrivera',
+  'kmartinez',
 ];
 const withCell = (i: number, v: string) => ok.map((c, k) => (k === i ? v : c));
 
 describe('parseIsoUtc', () => {
-  it('acepta ISO UTC válida', () => expect(parseIsoUtc('2026-01-15T14:30:00Z')).toBeInstanceOf(Date));
-  it.each(['2026-02-30T10:00:00Z', '15/03/2026 10:00', '2026-01-15T14:30:00', '2026-01-15T14:30:00.000Z'])(
-    'rechaza %s',
-    (v) => expect(parseIsoUtc(v)).toBeNull(),
-  );
+  it('acepta ISO UTC válida', () =>
+    expect(parseIsoUtc('2026-01-15T14:30:00Z')).toBeInstanceOf(Date));
+  it.each([
+    '2026-02-30T10:00:00Z',
+    '15/03/2026 10:00',
+    '2026-01-15T14:30:00',
+    '2026-01-15T14:30:00.000Z',
+  ])('rechaza %s', (v) => expect(parseIsoUtc(v)).toBeNull());
 });
 
 describe('validateRow', () => {
@@ -22,17 +32,25 @@ describe('validateRow', () => {
 
   it('rechaza columnas de más (coma sin comillas)', () => {
     const r = validateRow([...ok, 'extra']);
-    expect(r).toMatchObject({ ok: false, reason: expect.stringContaining('10 columnas') });
+    expect(r).toMatchObject({
+      ok: false,
+      reason: expect.stringContaining('10 columnas'),
+    });
   });
 
-  it.each([
-    ['4.24E+11'], ['32871O122691'], ['10433218194'], [''],
-  ])('rechaza UpcCode inválido %s', (upc) => {
-    expect(validateRow(withCell(2, upc))).toMatchObject({ ok: false });
-  });
+  it.each([['4.24E+11'], ['32871O122691'], ['10433218194'], ['']])(
+    'rechaza UpcCode inválido %s',
+    (upc) => {
+      expect(validateRow(withCell(2, upc))).toMatchObject({ ok: false });
+    },
+  );
 
   it('hace trim del UPC y normaliza códigos a mayúsculas', () => {
-    const r = validateRow(withCell(2, ' 863794026546 ').map((c, i) => (i === 3 ? 'lac' : i === 4 ? 'lac-lec' : c)));
+    const r = validateRow(
+      withCell(2, ' 863794026546 ').map((c, i) =>
+        i === 3 ? 'lac' : i === 4 ? 'lac-lec' : c,
+      ),
+    );
     expect(r.ok && r.row.upcCode).toBe('863794026546');
     expect(r.ok && r.row.subCategoryCode).toBe('LAC-LEC');
   });
@@ -43,8 +61,14 @@ describe('validateRow', () => {
   });
 
   it('exige CategoryCode y SubCategoryCode', () => {
-    expect(validateRow(withCell(3, ''))).toMatchObject({ ok: false, reason: 'CategoryCode obligatorio' });
-    expect(validateRow(withCell(4, ''))).toMatchObject({ ok: false, reason: 'SubCategoryCode obligatorio' });
+    expect(validateRow(withCell(3, ''))).toMatchObject({
+      ok: false,
+      reason: 'CategoryCode obligatorio',
+    });
+    expect(validateRow(withCell(4, ''))).toMatchObject({
+      ok: false,
+      reason: 'SubCategoryCode obligatorio',
+    });
   });
 
   it('rechaza una SubCategoría que no pertenece a la Categoría', () => {
@@ -55,12 +79,18 @@ describe('validateRow', () => {
   });
 
   it('rechaza fechas inválidas', () => {
-    expect(validateRow(withCell(5, '2026-02-30T10:00:00Z'))).toMatchObject({ ok: false });
-    expect(validateRow(withCell(6, '15/03/2026 10:00'))).toMatchObject({ ok: false });
+    expect(validateRow(withCell(5, '2026-02-30T10:00:00Z'))).toMatchObject({
+      ok: false,
+    });
+    expect(validateRow(withCell(6, '15/03/2026 10:00'))).toMatchObject({
+      ok: false,
+    });
   });
 
   it('carga con aviso: descripción vacía y UpdatedDate < DateAdded', () => {
-    const r = validateRow(withCell(1, '').map((c, i) => (i === 6 ? '2026-01-01T00:00:00Z' : c)));
+    const r = validateRow(
+      withCell(1, '').map((c, i) => (i === 6 ? '2026-01-01T00:00:00Z' : c)),
+    );
     expect(r.ok && r.warnings).toHaveLength(2);
   });
 });
@@ -77,10 +107,12 @@ describe('sameProduct', () => {
 });
 
 describe('parseCsv', () => {
-  const header = 'Id,UpcDescription,UpcCode,CategoryCode,SubCategoryCode,DateAdded,UpdatedDate,AddedBy,ModifiedBy';
+  const BOM = String.fromCharCode(0xfeff);
+  const header =
+    'Id,UpcDescription,UpcCode,CategoryCode,SubCategoryCode,DateAdded,UpdatedDate,AddedBy,ModifiedBy';
 
   it('maneja BOM, comas y comillas escapadas', () => {
-    const csv = `﻿${header}\n1,"Galletas, Pasas",778100434956,SNK,SNK-GAL,2026-01-01T00:00:00Z,2026-01-02T00:00:00Z,a,b\n2,"Agua ""Premium""",778100434957,BEB,BEB-AGU,2026-01-01T00:00:00Z,2026-01-02T00:00:00Z,a,b\n`;
+    const csv = `${BOM}${header}\n1,"Galletas, Pasas",778100434956,SNK,SNK-GAL,2026-01-01T00:00:00Z,2026-01-02T00:00:00Z,a,b\n2,"Agua ""Premium""",778100434957,BEB,BEB-AGU,2026-01-01T00:00:00Z,2026-01-02T00:00:00Z,a,b\n`;
     const lines = parseCsv(csv);
     expect(lines).toHaveLength(2);
     expect(lines[0].cells[1]).toBe('Galletas, Pasas');
