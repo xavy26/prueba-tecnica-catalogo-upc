@@ -61,3 +61,23 @@ Cada fila del CSV queda auditada en la tabla `import_rows`. Con la API levantada
 disponible `POST http://localhost:3000/load` (sin token).
 
 Usuarios creados: `admin@prueba.local` / `Admin123!` (admin) y `manager@prueba.local` / `Manager123!` (manager).
+
+## Levantar la API y el Front
+
+```bash
+# 1. Base de datos (raíz del repo)
+docker compose up -d
+
+# 2. API NestJS → http://localhost:3000 (aplica las migraciones al iniciar)
+cd backend && npm install && npm run load      # carga inicial (una sola vez; repetirla no duplica)
+npm run start:dev
+
+# 3. Front Next.js → http://localhost:3001
+cd ../frontend && npm install && npm run dev
+```
+
+Entra en http://localhost:3001 con `admin@prueba.local` / `Admin123!` (crear, editar, eliminar) o con
+`manager@prueba.local` / `Manager123!` (solo consulta). La pantalla de login tiene botones «Usar» con estas credenciales.
+
+El Front guarda el token en `localStorage` y envía `X-Jwt-Secret` (valor de `NEXT_PUBLIC_JWT_SECRET` en
+`frontend/.env`) en todas las peticiones. Debe ser igual al `JWT_SECRET` de la raíz.
