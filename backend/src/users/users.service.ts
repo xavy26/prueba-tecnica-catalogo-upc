@@ -5,7 +5,9 @@ import { User } from './user.entity';
 
 @Injectable()
 export class UsersService {
-  constructor(@InjectRepository(User) private readonly users: Repository<User>) {}
+  constructor(
+    @InjectRepository(User) private readonly users: Repository<User>,
+  ) {}
 
   findByUsername(username: string): Promise<User | null> {
     return this.users.findOneBy({ username });

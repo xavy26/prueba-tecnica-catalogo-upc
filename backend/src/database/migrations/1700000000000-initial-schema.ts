@@ -15,7 +15,9 @@ export class InitialSchema1700000000000 implements MigrationInterface {
         name varchar(100) NOT NULL,
         category_code varchar(20) NOT NULL REFERENCES categories(code) ON DELETE RESTRICT
       )`);
-    await q.query(`CREATE INDEX idx_subcategories_category ON subcategories(category_code)`);
+    await q.query(
+      `CREATE INDEX idx_subcategories_category ON subcategories(category_code)`,
+    );
     await q.query(`
       CREATE TABLE products (
         id serial PRIMARY KEY,
@@ -28,7 +30,9 @@ export class InitialSchema1700000000000 implements MigrationInterface {
         added_by varchar(100),
         modified_by varchar(100)
       )`);
-    await q.query(`CREATE INDEX idx_products_subcategory ON products(subcategory_code)`);
+    await q.query(
+      `CREATE INDEX idx_products_subcategory ON products(subcategory_code)`,
+    );
     await q.query(`
       CREATE TABLE users (
         id serial PRIMARY KEY,
@@ -49,7 +53,13 @@ export class InitialSchema1700000000000 implements MigrationInterface {
   }
 
   async down(q: QueryRunner): Promise<void> {
-    for (const t of ['import_rows', 'users', 'products', 'subcategories', 'categories']) {
+    for (const t of [
+      'import_rows',
+      'users',
+      'products',
+      'subcategories',
+      'categories',
+    ]) {
       await q.query(`DROP TABLE IF EXISTS ${t}`);
     }
   }

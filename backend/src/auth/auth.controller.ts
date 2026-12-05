@@ -11,7 +11,10 @@ export class AuthController {
    * Riesgo documentado: las credenciales viajan en la URL y quedan en logs/historial.
    */
   @Get('login')
-  login(@Query() query: LoginQueryDto, @Headers('x-jwt-secret') secret?: string) {
+  login(
+    @Query() query: LoginQueryDto,
+    @Headers('x-jwt-secret') secret?: string,
+  ) {
     return this.auth.login(query.username, query.password, secret);
   }
 }

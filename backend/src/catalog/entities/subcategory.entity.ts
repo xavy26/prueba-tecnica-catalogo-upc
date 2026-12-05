@@ -1,4 +1,11 @@
-import { Column, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  OneToMany,
+  PrimaryColumn,
+} from 'typeorm';
 import { Category } from './category.entity';
 import { Product } from '../../products/entities/product.entity';
 
@@ -13,7 +20,9 @@ export class SubCategory {
   @Column({ name: 'category_code', type: 'varchar', length: 20 })
   categoryCode!: string;
 
-  @ManyToOne(() => Category, (category) => category.subCategories, { nullable: false })
+  @ManyToOne(() => Category, (category) => category.subCategories, {
+    nullable: false,
+  })
   @JoinColumn({ name: 'category_code', referencedColumnName: 'code' })
   category?: Category;
 

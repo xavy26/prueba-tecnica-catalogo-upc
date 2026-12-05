@@ -25,22 +25,27 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
     if (exception instanceof HttpException) {
       const body = exception.getResponse();
-      res.status(exception.getStatus()).json(
-        typeof body === 'string'
-          ? { statusCode: exception.getStatus(), message: body }
-          : body,
-      );
+      res
+        .status(exception.getStatus())
+        .json(
+          typeof body === 'string'
+            ? { statusCode: exception.getStatus(), message: body }
+            : body,
+        );
       return;
     }
 
-    const err = exception instanceof Error ? exception : new Error(String(exception));
+    const err =
+      exception instanceof Error ? exception : new Error(String(exception));
     this.logger.error(err.message, err.stack);
 
     const expose = this.config.get<string>('EXPOSE_ERROR_DETAILS') === 'true';
-    const driver = (err as { driverError?: { detail?: string; code?: string } }).driverError;
+    const driver = (err as { driverError?: { detail?: string; code?: string } })
+      .driverError;
     const nodeCode = (err as { code?: string }).code;
     // Errores como AggregateError (ECONNREFUSED) llegan con message vacío.
-    const technical = err.message || [err.name, nodeCode].filter(Boolean).join(' ');
+    const technical =
+      err.message || [err.name, nodeCode].filter(Boolean).join(' ');
     res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       message: expose ? technical : 'Error interno del servidor',

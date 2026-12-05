@@ -1,4 +1,10 @@
-import { Column, Entity, JoinColumn, ManyToOne, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  JoinColumn,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
 import { SubCategory } from '../../catalog/entities/subcategory.entity';
 
 @Entity({ name: 'products' })
@@ -10,7 +16,12 @@ export class Product {
   @Column({ name: 'upc_code', type: 'bigint', unique: true })
   upcCode!: string;
 
-  @Column({ name: 'upc_description', type: 'varchar', length: 255, default: '' })
+  @Column({
+    name: 'upc_description',
+    type: 'varchar',
+    length: 255,
+    default: '',
+  })
   upcDescription!: string;
 
   @Column({ name: 'subcategory_code', type: 'varchar', length: 30 })

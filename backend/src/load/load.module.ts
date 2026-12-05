@@ -9,7 +9,9 @@ import { LoadController } from './load.controller';
 import { LoadService } from './load.service';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Category, SubCategory, Product, User, ImportRow])],
+  imports: [
+    TypeOrmModule.forFeature([Category, SubCategory, Product, User, ImportRow]),
+  ],
   controllers: [LoadController],
   providers: [LoadService],
   exports: [LoadService],

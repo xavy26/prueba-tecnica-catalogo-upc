@@ -6,4 +6,7 @@ import { RolesGuard } from './roles.guard';
 
 /** `@Auth()` exige token válido; `@Auth('admin')` además restringe por rol. */
 export const Auth = (...roles: Role[]) =>
-  applyDecorators(SetMetadata(ROLES_KEY, roles), UseGuards(JwtGuard, RolesGuard));
+  applyDecorators(
+    SetMetadata(ROLES_KEY, roles),
+    UseGuards(JwtGuard, RolesGuard),
+  );
