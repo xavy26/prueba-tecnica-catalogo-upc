@@ -5,6 +5,7 @@ import { InitialSchema1700000000000 } from './database/migrations/1700000000000-
 import { AuthModule } from './auth/auth.module';
 import { CatalogModule } from './catalog/catalog.module';
 import { CommonModule } from './common/common.module';
+import { HealthModule } from './health/health.module';
 import { LoadModule } from './load/load.module';
 import { ProductsModule } from './products/products.module';
 
@@ -23,6 +24,7 @@ import { ProductsModule } from './products/products.module';
       }),
     }),
     CommonModule,
+    HealthModule,
     AuthModule,
     LoadModule,
     CatalogModule,
