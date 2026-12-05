@@ -44,3 +44,20 @@ docker compose down -v     # elimina el contenedor y los datos
 ```
 
 > Puedes copiar este `docker-compose.yml` a tu repositorio y extenderlo.
+
+## Carga inicial (HU-01)
+
+Requiere la base de datos arriba (`docker compose up -d`) y Node.js 20+.
+
+```bash
+cd backend
+npm install
+npm run load        # aplica migraciones, carga data/productos.csv y crea los usuarios
+```
+
+La carga es idempotente: puede ejecutarse varias veces sin duplicar datos. Imprime un resumen JSON
+(`totalRows`, `loaded`, `newlyInserted`, `duplicates`, `rejected`, `totals`, y el motivo de cada fila rechazada).
+Cada fila del CSV queda auditada en la tabla `import_rows`. Con la API levantada también está
+disponible `POST http://localhost:3000/load` (sin token).
+
+Usuarios creados: `admin@prueba.local` / `Admin123!` (admin) y `manager@prueba.local` / `Manager123!` (manager).
