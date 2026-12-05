@@ -1,0 +1,8 @@
+# Ruido de scaffolding: no aporta al grafo de contexto
+backend/README.md
+backend/eslint.config.mjs
+backend/nest-cli.json
+backend/tsconfig*.json
+backend/test/jest-e2e.json
+backend/package.json
+backend/package-lock.json
