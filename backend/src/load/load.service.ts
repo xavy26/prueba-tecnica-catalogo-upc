@@ -1,4 +1,8 @@
-import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { existsSync, readFileSync } from 'node:fs';
@@ -9,7 +13,13 @@ import { SubCategory } from '../catalog/entities/subcategory.entity';
 import { Product } from '../products/entities/product.entity';
 import { User } from '../users/user.entity';
 import { SEED_USERS } from '../users/seed-users';
-import { CSV_HEADER, parseCsv, sameProduct, validateRow, ValidRow } from './csv-row';
+import {
+  CSV_HEADER,
+  parseCsv,
+  sameProduct,
+  validateRow,
+  ValidRow,
+} from './csv-row';
 import { ImportRow, ImportStatus } from './import-row.entity';
 
 export interface LoadSummary {
@@ -22,7 +32,12 @@ export interface LoadSummary {
   rejected: number;
   warnings: number;
   /** Totales actuales en la base de datos. */
-  totals: { categories: number; subCategories: number; products: number; users: number };
+  totals: {
+    categories: number;
+    subCategories: number;
+    products: number;
+    users: number;
+  };
   rejections: { line: number; reason: string }[];
   warningDetails: { line: number; reason: string }[];
 }
@@ -57,7 +72,9 @@ export class LoadService {
     this.logger.log(`Cargando ${path}`);
     const lines = parseCsv(readFileSync(path, 'utf8'));
 
-    const summary = await this.dataSource.transaction((em) => this.load(em, lines));
+    const summary = await this.dataSource.transaction((em) =>
+      this.load(em, lines),
+    );
     this.logger.log(
       `Carga terminada: ${summary.loaded} válidas, ${summary.duplicates} repetidas, ` +
         `${summary.rejected} rechazadas, ${summary.newlyInserted} nuevas`,
@@ -113,7 +130,12 @@ export class LoadService {
       if (previous) {
         if (sameProduct(previous.row, row)) {
           duplicates++;
-          record(line, cells, 'duplicate', `Fila repetida de la línea ${previous.line}`);
+          record(
+            line,
+            cells,
+            'duplicate',
+            `Fila repetida de la línea ${previous.line}`,
+          );
         } else {
           const reason = `UpcCode ${row.upcCode} duplicado: ya lo usa la línea ${previous.line}`;
           rejections.push({ line, reason });
@@ -122,7 +144,9 @@ export class LoadService {
         continue;
       }
 
-      const existingSub = await em.findOneBy(SubCategory, { code: row.subCategoryCode });
+      const existingSub = await em.findOneBy(SubCategory, {
+        code: row.subCategoryCode,
+      });
       if (existingSub && existingSub.categoryCode !== row.categoryCode) {
         const reason = `La SubCategoría ${row.subCategoryCode} ya pertenece a ${existingSub.categoryCode}`;
         rejections.push({ line, reason });
@@ -149,31 +173,31 @@ export class LoadService {
         .orIgnore()
         .execute();
 
-      const inserted = await em
-        .createQueryBuilder()
-        .insert()
-        .into(Product)
-        .values({
-          upcCode: row.upcCode,
-          upcDescription: row.upcDescription,
-          subCategoryCode: row.subCategoryCode,
-          dateAdded: row.dateAdded,
-          updatedDate: row.updatedDate,
-          addedBy: row.addedBy,
-          modifiedBy: row.modifiedBy,
-        })
-        .orIgnore()
-        .returning('id')
-        .execute();
-
+      // Se consulta antes de insertar: ON CONFLICT DO NOTHING también consume un valor de la
+      // secuencia, y cada recarga dejaría huecos en los id.
       let productId: number;
-      if (inserted.raw.length > 0) {
-        productId = inserted.raw[0].id;
-        newlyInserted++;
-      } else {
+      const existing = await em.findOneBy(Product, { upcCode: row.upcCode });
+      if (existing) {
         // Ya existía de una ejecución anterior: no se duplica ni se pisan ediciones.
-        const existing = await em.findOneByOrFail(Product, { upcCode: row.upcCode });
         productId = existing.id;
+      } else {
+        const inserted = await em
+          .createQueryBuilder()
+          .insert()
+          .into(Product)
+          .values({
+            upcCode: row.upcCode,
+            upcDescription: row.upcDescription,
+            subCategoryCode: row.subCategoryCode,
+            dateAdded: row.dateAdded,
+            updatedDate: row.updatedDate,
+            addedBy: row.addedBy,
+            modifiedBy: row.modifiedBy,
+          })
+          .returning('id')
+          .execute();
+        productId = (inserted.raw as { id: number }[])[0].id;
+        newlyInserted++;
       }
 
       firstByUpc.set(row.upcCode, { row, line });
@@ -191,7 +215,9 @@ export class LoadService {
     await this.seedUsers(em);
 
     const count = (table: string) =>
-      em.query(`SELECT count(*)::int AS n FROM ${table}`).then((r) => r[0].n as number);
+      em
+        .query<{ n: number }[]>(`SELECT count(*)::int AS n FROM ${table}`)
+        .then((rows) => rows[0].n);
     return {
       totalRows: lines.length,
       loaded,
