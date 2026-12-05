@@ -3,8 +3,10 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { InitialSchema1700000000000 } from './database/migrations/1700000000000-initial-schema';
 import { AuthModule } from './auth/auth.module';
+import { CatalogModule } from './catalog/catalog.module';
 import { CommonModule } from './common/common.module';
 import { LoadModule } from './load/load.module';
+import { ProductsModule } from './products/products.module';
 
 @Module({
   imports: [
@@ -23,6 +25,8 @@ import { LoadModule } from './load/load.module';
     CommonModule,
     AuthModule,
     LoadModule,
+    CatalogModule,
+    ProductsModule,
   ],
 })
 export class AppModule {}
