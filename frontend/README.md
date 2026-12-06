@@ -3,9 +3,9 @@
 Next.js (App Router) + React + Tailwind. Puerto **3001**.
 
 ```bash
-npm install
-npm run dev      # http://localhost:3001
-npm run build && npm start
+pnpm install
+pnpm run dev     # http://localhost:3001
+pnpm run build && pnpm start
 ```
 
 Variables (`frontend/.env`, versionado a propósito): `NEXT_PUBLIC_API_URL` y `NEXT_PUBLIC_JWT_SECRET`

@@ -18,7 +18,7 @@ No se usó Copilot, Cursor ni ChatGPT.
 1. **Plan primero.** Antes de escribir código, la IA leyó el PDF y analizó `productos.csv`; el plan resultante está en [`planes/01-plan-implementacion.md`](planes/01-plan-implementacion.md). Detectó que las historias (redactadas por un PO no técnico) contienen contradicciones y requisitos inseguros.
 2. **Una fase a la vez**, cada una aprobada por la persona antes de empezar la siguiente (ver [`prompts/`](prompts/)), con commits incrementales y el grafo actualizado al cerrarla.
 3. **Verificar contra la realidad, no contra la IA:** `tsc`, `eslint`, `jest`, `curl` contra PostgreSQL, `next build` y una prueba de navegador. Varios defectos aparecieron solo así (ver «Errores de la IA»).
-4. **Prueba de instalación desde cero** al final: clon limpio del repositorio, `docker compose up`, `npm install`, `npm run load`, API, Front y la prueba de navegador.
+4. **Prueba de instalación desde cero** al final: clon limpio del repositorio, `docker compose up`, `pnpm install`, `pnpm run load`, API, Front y la prueba de navegador.
 
 ## Documentos
 
@@ -50,6 +50,7 @@ No se usó Copilot, Cursor ni ChatGPT.
 | Eliminar solo con `GET /products/:id/delete` | El GET se mantiene (con token en `Authorization`, un GET no tiene body) y se añade `DELETE /products/:id` | Un GET que borra es inseguro; la alternativa correcta queda disponible |
 | Leer `localStorage` en un `useEffect` | `useSyncExternalStore` (`lib/session.ts`) | Evita `setState` síncrono en efectos (regla de React 19), no parpadea al hidratar y sincroniza pestañas |
 | El plan no definía cómo saber a qué categoría pertenece una subcategoría | Convención de prefijo del CSV (`LAC-LEC` ∈ `LAC`) más verificación contra la BD | Determinista y no depende del orden de las filas. Se descartó inferirlo por mayoría de pares |
+| `npm` como gestor de paquetes | **`pnpm`** (lockfile `pnpm-lock.yaml`, campo `packageManager`, `allowBuilds` en `backend/pnpm-workspace.yaml`; el `Dockerfile` usa `corepack`) | Petición de la persona al cierre. Se verificó con `tsc`, `eslint`, 83 pruebas, `nest build` y `next build` sobre el lockfile de pnpm |
 | `docker compose up` levantaría la API en contenedor | Servicio `api` **opcional** (`--profile api`) con healthcheck sobre `/health` | HU-E2 pide usar `/health` como healthcheck, pero construir una imagen por defecto haría fallar o demorar la instalación del evaluador |
 
 ## Descartado

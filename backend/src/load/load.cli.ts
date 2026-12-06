@@ -2,7 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from '../app.module';
 import { LoadService } from './load.service';
 
-/** `npm run load`: aplica migraciones (al iniciar TypeORM), carga el CSV y muestra el resumen. */
+/** `pnpm run load`: aplica migraciones (al iniciar TypeORM), carga el CSV y muestra el resumen. */
 async function main() {
   const app = await NestFactory.createApplicationContext(AppModule, {
     logger: ['error', 'warn', 'log'],

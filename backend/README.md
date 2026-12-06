@@ -3,11 +3,11 @@
 NestJS 11 + TypeORM + PostgreSQL. Puerto **3000**.
 
 ```bash
-npm install
-npm run load         # migraciones + carga de data/productos.csv + usuarios (idempotente)
-npm run start:dev    # API en http://localhost:3000
-npm test             # pruebas unitarias con Jest
-npm run lint
+pnpm install
+pnpm run load        # migraciones + carga de data/productos.csv + usuarios (idempotente)
+pnpm run start:dev   # API en http://localhost:3000
+pnpm test              # pruebas unitarias con Jest
+pnpm run lint
 ```
 
 Estructura de `src/`: `auth/` (login, guards de JWT y roles), `products/` (CRUD), `catalog/` (categorías y

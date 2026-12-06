@@ -11,7 +11,7 @@ Cumple la prueba técnica «Catálogo de Productos UPC» (el PDF del enunciado n
 
 ## Requisitos
 
-Node.js 20 o superior (probado con 24), npm, Docker con Compose v2 y los puertos 5432, 3000 y 3001 libres.
+Node.js 20 o superior (probado con 24), pnpm (probado con 12; `corepack enable` instala la versión fijada en `packageManager`), Docker con Compose v2 y los puertos 5432, 3000 y 3001 libres.
 
 ## Puesta en marcha (desde cero)
 
@@ -22,14 +22,14 @@ docker compose ps                         # db debe aparecer como (healthy)
 
 # 2. API + carga inicial
 cd backend
-npm install
-npm run load                              # migraciones + CSV + usuarios; imprime un resumen JSON
-npm run start:dev                         # http://localhost:3000
+pnpm install
+pnpm run load                             # migraciones + CSV + usuarios; imprime un resumen JSON
+pnpm run start:dev                       # http://localhost:3000
 
 # 3. Front (en otra terminal)
 cd frontend
-npm install
-npm run dev                               # http://localhost:3001
+pnpm install
+pnpm run dev                             # http://localhost:3001
 ```
 
 Abre http://localhost:3001 e inicia sesión con las credenciales de la siguiente sección.
@@ -78,7 +78,7 @@ El archivo `.env` está versionado a propósito (lo exige la prueba) para que el
 
 ## Carga inicial (HU-01)
 
-`npm run load` (en `backend/`) o `POST http://localhost:3000/load` (sin token). Aplica las migraciones, carga el CSV y
+`pnpm run load` (en `backend/`) o `POST http://localhost:3000/load` (sin token). Aplica las migraciones, carga el CSV y
 crea los dos usuarios. **Se puede ejecutar todas las veces que se quiera sin duplicar datos.** Resultado con el CSV entregado:
 
 ```json
@@ -117,8 +117,8 @@ Fechas en ISO 8601 UTC (`2026-01-15T14:30:00Z`). `upcCode` siempre es un texto d
 
 ```bash
 cd backend
-npm test            # 83 pruebas unitarias con Jest
-npm run test:cov    # con cobertura
+pnpm test           # 83 pruebas unitarias con Jest
+pnpm run test:cov   # con cobertura
 ```
 
 Cubren: campos obligatorios, UPC único (409), subcategoría de la categoría, 404, login (usuario inexistente,
@@ -178,7 +178,7 @@ categoría y subcategoría obligatorias y subcategoría perteneciente a la categ
 - El formulario muestra y envía `DateAdded`, `AddedBy`, `UpdatedDate` y `ModifiedBy` como campos de solo lectura. Si el cliente no los envía, la API usa la fecha actual y el usuario del token.
 - Un manager que abre `/products/new` o `/edit` por URL es devuelto al listado; los permisos reales viven en la API.
 - Versiones: se usa Nest 11 con Jest (no el Nest 12/Vitest que genera por defecto el CLI actual) porque HU-E1 pide Jest. Node 24 funciona; el PDF recomienda 20 o 22 LTS.
-- Las migraciones corren al iniciar la API (`migrationsRun`). `npm run load` también las aplica.
+- Las migraciones corren al iniciar la API (`migrationsRun`). `pnpm run load` también las aplica.
 
 ## Uso de IA
 

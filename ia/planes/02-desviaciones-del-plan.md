@@ -12,6 +12,7 @@ Referencia: [`01-plan-implementacion.md`](01-plan-implementacion.md).
 | Búsqueda y paginación en el listado | No estaban | Añadidas (búsqueda por nombre/UPC/categoría, 15 por página) | El catálogo tiene 109 filas; sin ellas la tabla es poco usable |
 | Aviso tras guardar/eliminar | «confirmación y listado actualizado» | Aviso verde temporal + listado recargado | HU-02 CA7 |
 | `/health` | `@nestjs/terminus` con healthcheck en compose | Igual, pero el servicio `api` de compose es **opcional** (`--profile api`) | No obligar al evaluador a construir una imagen para levantar el proyecto |
+| Gestor de paquetes | npm | pnpm (`pnpm-lock.yaml` en `backend/` y `frontend/`) | Decisión de la persona tras la primera entrega; los comandos de este plan que dicen `npm` se leen como `pnpm run` |
 | Pruebas | Jest para campos obligatorios, UPC único, login y roles | 83 pruebas: las anteriores + JWT (`alg=none`), filtro de errores, validación de filas del CSV y permisos por HTTP real con supertest | Cobertura de HU-E1 con margen |
 | Presupuesto de tiempo | Fase 4 ≈ 2,5 h | Fase 4 más larga de lo previsto | Las pruebas de navegador y la instalación desde cero destaparon problemas de sesión y de `next build` |
 
