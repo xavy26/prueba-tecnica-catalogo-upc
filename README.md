@@ -112,12 +112,28 @@ Todas las peticiones llevan `X-Jwt-Secret`. Sin token o con token inválido: 401
 | GET | `/health` | no | — | 200 / 503 (API y base de datos) |
 
 Fechas en ISO 8601 UTC (`2026-01-15T14:30:00Z`). `upcCode` siempre es un texto de 12 dígitos.
+El token también puede ir en `Authorization: Bearer` en las escrituras; `body.token` es la alternativa que pide el enunciado.
+
+### Documentación Swagger / OpenAPI
+
+Con la API en marcha (`pnpm run start:dev`):
+
+| Qué | URL |
+|---|---|
+| Swagger UI (con *Try it out* y *Authorize*) | http://localhost:3000/docs |
+| Documento OpenAPI en JSON | http://localhost:3000/docs-json |
+| Documento OpenAPI en YAML | http://localhost:3000/docs-yaml |
+
+Documenta las 12 operaciones: parámetros, cuerpo con ejemplos, esquema de seguridad, cada respuesta posible (200, 201, 400, 401, 403,
+404, 409, 500, 503) con su ejemplo JSON y un `curl` listo para copiar. Para probar: ejecuta `GET /auth/login` (rellena también
+`x-jwt-secret`), pulsa *Authorize* y pega el secreto y el `accessToken`. Un test (`backend/src/docs/swagger.spec.ts`) falla si una
+ruta nueva no se documenta.
 
 ## Pruebas (HU-E1)
 
 ```bash
 cd backend
-pnpm test           # 83 pruebas unitarias con Jest
+pnpm test           # 162 pruebas con Jest (incluye la cobertura de la documentación OpenAPI)
 pnpm run test:cov   # con cobertura
 ```
 
@@ -139,7 +155,7 @@ docker compose exec api node dist/load/load.cli.js   # carga inicial dentro del 
 ## Estructura del repositorio
 
 ```
-backend/    API NestJS (auth, products, catalog, load, health, common)
+backend/    API NestJS (auth, products, catalog, load, health, common, docs = Swagger)
 frontend/   Next.js: login, listado, detalle, formulario crear/editar, eliminar
 data/       productos.csv (fuente de la carga inicial)
 ia/         Uso de IA: herramientas, prompts, planes y decisiones (README.md dentro)
