@@ -1,0 +1,123 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-05T00:00:00Z",
+  "title": "Design System: Catálogo de Productos UPC",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Azul de Acción", "canonical": "#1d4ed8", "tonalRamp": ["#0f2467", "#1e3a8a", "#1e40af", "#1d4ed8", "#4b74e6", "#8aa6f0", "#c4d3f8", "#e8effd"] },
+      "dept-beb": { "role": "secondary", "displayName": "Bebidas, Teal Profundo", "canonical": "#0e7490", "tonalRamp": ["#083a49", "#0b5568", "#0e7490", "#2f93ae", "#6bb4c8", "#a3d0dd", "#cde8ef", "#e6f4f8"] },
+      "dept-lac": { "role": "secondary", "displayName": "Lácteos, Violeta", "canonical": "#6d28d9", "tonalRamp": ["#2e1065", "#4c1d95", "#6d28d9", "#8b55e6", "#ab84ee", "#c9b0f5", "#e2d6fa", "#f1ecfd"] },
+      "dept-lim": { "role": "secondary", "displayName": "Limpieza, Verde Hoja", "canonical": "#15803d", "tonalRamp": ["#0a3d1c", "#14532d", "#15803d", "#3a9d5d", "#72bb8c", "#a6d4b7", "#cfe8d8", "#e8f5ec"] },
+      "dept-pan": { "role": "secondary", "displayName": "Panadería, Ámbar Tostado", "canonical": "#b45309", "tonalRamp": ["#4a2203", "#7c3a06", "#b45309", "#cc7a2e", "#dca25f", "#e9c593", "#f3e0bd", "#fbf0dc"] },
+      "dept-snk": { "role": "secondary", "displayName": "Snacks, Naranja Quemado", "canonical": "#c2410c", "tonalRamp": ["#52200a", "#8a2f09", "#c2410c", "#d56a3a", "#e39270", "#eebba3", "#f6d6c8", "#fcece3"] },
+      "destructive": { "role": "tertiary", "displayName": "Rojo Alerta", "canonical": "#b42318", "tonalRamp": ["#4d0f0a", "#7a1810", "#912018", "#b42318", "#d05a50", "#e49790", "#f2c9c5", "#fdecea"] },
+      "background": { "role": "neutral", "displayName": "Fondo Frío", "canonical": "#f5f6f8", "tonalRamp": ["#10141a", "#4f5967", "#8a94a3", "#c3c9d3", "#dfe3e9", "#eceff3", "#f5f6f8", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "headline": { "displayName": "Headline", "purpose": "Único h1 por pantalla, Archivo a ancho 88 %." },
+      "upc-hero": { "displayName": "UPC hero", "purpose": "UPC en el detalle, cifras tabulares condensadas." },
+      "upc-row": { "displayName": "UPC row", "purpose": "UPC en filas del listado." },
+      "title": { "displayName": "Title", "purpose": "Descripción del producto en el detalle." },
+      "body": { "displayName": "Body", "purpose": "Texto general y tablas." },
+      "label": { "displayName": "Label", "purpose": "Encabezados de columna y badges." }
+    },
+    "shadows": [
+      { "name": "toast", "value": "0 12px 32px -12px rgb(16 20 26 / 0.3)", "purpose": "Aviso flotante inferior." },
+      { "name": "dialog", "value": "0 18px 48px -12px rgb(16 20 26 / 0.35)", "purpose": "Diálogo de confirmación modal." }
+    ],
+    "motion": [
+      { "name": "ease-out", "value": "cubic-bezier(0.23, 1, 0.32, 1)", "purpose": "Entrada del aviso." },
+      { "name": "duration-fast", "value": "150ms", "purpose": "Hover, foco y color de controles." },
+      { "name": "duration-base", "value": "200ms", "purpose": "Entrada del aviso y del diálogo." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Única acción primaria por pantalla.",
+      "html": "<button class=\"ds-btn-primary\">Nuevo producto</button>",
+      "css": ".ds-btn-primary{background:#1d4ed8;color:#fff;border:1px solid transparent;border-radius:6px;height:36px;padding:0 14px;font:500 14px Archivo,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms,transform 150ms} .ds-btn-primary:hover{background:#1e40af} .ds-btn-primary:active{transform:scale(.97)} .ds-btn-primary:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}"
+    },
+    {
+      "name": "Destructive Outline Button",
+      "kind": "button",
+      "refersTo": "button-destructive-outline",
+      "description": "Eliminar en fila y detalle, aislado de las demás acciones.",
+      "html": "<button class=\"ds-btn-del\">Eliminar</button>",
+      "css": ".ds-btn-del{background:#fff;color:#b42318;border:1px solid rgba(180,35,24,.4);border-radius:6px;height:32px;padding:0 10px;font:500 14px Archivo,system-ui,sans-serif;cursor:pointer;transition:background-color 150ms} .ds-btn-del:hover{background:#fdecea} .ds-btn-del:focus-visible{outline:2px solid #b42318;outline-offset:2px}"
+    },
+    {
+      "name": "Text Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo de texto con foco azul de 3 px.",
+      "html": "<input class=\"ds-input\" placeholder=\"Descripción, UPC o categoría\">",
+      "css": ".ds-input{height:36px;width:260px;box-sizing:border-box;background:#fff;color:#10141a;border:1px solid #8a94a3;border-radius:6px;padding:0 12px;font:14px Archivo,system-ui,sans-serif;outline:none;transition:border-color 150ms,box-shadow 150ms} .ds-input::placeholder{color:#4f5967} .ds-input:focus-visible{border-color:#1d4ed8;box-shadow:0 0 0 3px rgba(29,78,216,.25)}"
+    },
+    {
+      "name": "Category Tag",
+      "kind": "chip",
+      "refersTo": "category-tag",
+      "description": "Chip de departamento con código escrito.",
+      "html": "<span class=\"ds-tag\"><i></i>BEB</span>",
+      "css": ".ds-tag{display:inline-flex;align-items:center;gap:6px;background:#e6f4f8;color:#0b5568;border-radius:4px;padding:2px 6px;font:600 12px/16px Archivo,system-ui,sans-serif;letter-spacing:.025em;transition:background-color 150ms,color 150ms} .ds-tag i{width:8px;height:8px;border-radius:2px;background:#0e7490} .ds-tag:hover{background:#0e7490;color:#fff} .ds-tag:hover i{background:#fff}"
+    },
+    {
+      "name": "Role Badge",
+      "kind": "chip",
+      "refersTo": "role-badge",
+      "description": "Rol de la sesión.",
+      "html": "<span class=\"ds-badge\">admin</span>",
+      "css": ".ds-badge{display:inline-flex;align-items:center;background:#e8effd;color:#1e3a8a;border-radius:9999px;padding:2px 8px;font:500 12px/16px Archivo,system-ui,sans-serif}"
+    },
+    {
+      "name": "Product Row",
+      "kind": "custom",
+      "refersTo": "table-surface",
+      "description": "Fila móvil como etiqueta de góndola: franja de departamento, UPC condensado, descripción.",
+      "html": "<div class=\"ds-row\"><div class=\"ds-band\"><span>BEB</span><span>AGU</span></div><p class=\"ds-upc\">012345678905</p><p class=\"ds-desc\">Agua mineral 600 ml</p></div>",
+      "css": ".ds-row{width:320px;background:#fff;border:1px solid #dfe3e9;border-radius:8px;overflow:hidden;padding-bottom:12px;font-family:Archivo,system-ui,sans-serif} .ds-band{display:flex;justify-content:space-between;background:#0e7490;color:#fff;padding:4px 16px;font:600 12px Archivo,system-ui,sans-serif;letter-spacing:.025em;margin-bottom:8px} .ds-upc{margin:0 16px;font-size:17px;line-height:24px;font-weight:600;letter-spacing:.025em;font-stretch:88%;font-variant-numeric:tabular-nums} .ds-desc{margin:0 16px;font-size:15px;line-height:1.375}"
+    }
+  ],
+  "narrative": {
+    "northStar": "La Etiqueta de Góndola",
+    "overview": "La interfaz es la etiqueta de precio de un estante: un código UPC grande en cifras tabulares, una descripción corta y una banda de color que dice el departamento sin leer. Fondo blanco frío, tinta casi negra, un único azul de acción. La tabla y el formulario son el producto; todo lo demás es marco.",
+    "keyCharacteristics": [
+      "Banda de departamento en lista, detalle y login.",
+      "UPC en cifras tabulares condensadas; código de barras UPC-A solo visual en el detalle.",
+      "Un solo botón primario azul por pantalla; rojo solo para error y eliminar.",
+      "Plano con regla de 1 px; sombra solo en aviso y diálogo.",
+      "Tema claro con variables listas para un tema oscuro."
+    ],
+    "rules": [
+      { "name": "The One Action Blue Rule", "body": "El azul (#1d4ed8) es el único color de acción.", "section": "colors" },
+      { "name": "The Category Only Rule", "body": "Los colores de departamento solo identifican una categoría y siempre con el código escrito.", "section": "colors" },
+      { "name": "The Red Is Destructive Rule", "body": "El rojo es solo error y eliminar.", "section": "colors" },
+      { "name": "The Tabular UPC Rule", "body": "Todo UPC, fecha y contador usa cifras tabulares; el UPC además va condensado.", "section": "typography" },
+      { "name": "The 16px Input Rule", "body": "Los campos miden 16 px en móvil y 14 px desde md.", "section": "typography" },
+      { "name": "The Flat Card Rule", "body": "Tarjetas, tablas y formularios no tienen sombra; solo lo que flota la lleva.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do usar data-dept y las variables --dept* para cualquier color de categoría.",
+      "Do escribir siempre el código del departamento junto a su color.",
+      "Do poner el UPC en .tnum .condensed en todas partes.",
+      "Do mantener una sola acción primaria azul por pantalla y aislar Eliminar de Ver/Editar.",
+      "Do dar a cada icono-solo un nombre accesible y 44 px táctiles en móvil.",
+      "Do separar contenedores con borde de 1 px (#dfe3e9), no con sombra."
+    ],
+    "donts": [
+      "Don't usar color de departamento, azul ni rojo como decoración.",
+      "Don't añadir sombras a tarjetas, tablas o formularios.",
+      "Don't deshabilitar acciones de rol; si el manager no puede, no aparecen.",
+      "Don't transmitir significado solo con color: icono y texto siempre.",
+      "Don't usar tarjetas de métricas, barra lateral ni tabla gris genérica."
+    ]
+  }
+}

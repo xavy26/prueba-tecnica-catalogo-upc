@@ -191,11 +191,11 @@
 }
 
 @layer utilities {
-  /* Cifras de ancho fijo: UPC, fechas, contadores. */
   /* Archivo en ancho 88 %: títulos y cifras de UPC compactos, como la rotulación de góndola. */
   .condensed {
     font-stretch: 88%;
   }
+  /* Cifras de ancho fijo: UPC, fechas, contadores. */
   .tnum {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1;
