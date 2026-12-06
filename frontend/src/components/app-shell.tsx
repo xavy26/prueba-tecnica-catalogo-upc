@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { Suspense, useEffect, type ReactNode } from "react";
 import { useAuth, useFlash } from "./providers";
 import { Alert, btn, RoleBadge } from "./ui";
 
@@ -56,7 +56,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
           </div>
         )}
-        {children}
+        {/* useParams() exige un límite Suspense al prerenderizar rutas dinámicas */}
+        <Suspense fallback={<p className="text-sm text-stone-500">Cargando…</p>}>{children}</Suspense>
       </main>
     </>
   );
