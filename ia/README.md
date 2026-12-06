@@ -11,6 +11,9 @@ Se usó IA de forma intensiva y agéntica. Este documento dice qué herramientas
 | **graphify** (skill de Claude Code) | Árbol de contexto del repositorio (`graph.json`, `GRAPH_REPORT.md`), actualizado al final de cada fase. Usa subagentes de Claude para extraer conceptos de los documentos |
 | **Playwright** (script local, no versionado) | Verificar la UI en un navegador real: 36 comprobaciones de extremo a extremo contra la API y la BD reales |
 
+| **impeccable**, **ui-ux-pro-max**, **emil-design-eng** (skills de Claude Code) y **shadcn CLI** | Rediseño de la interfaz: dirección visual «Etiqueta de góndola», sistema de diseño, componentes shadcn/ui, revisión final de diseño |
+| **axe-core** + Playwright (scripts locales, no versionados) | Accesibilidad WCAG 2.2 AA y capturas a 360–1920 px del rediseño |
+
 No se usó Copilot, Cursor ni ChatGPT.
 
 ## Cómo se trabajó
@@ -38,6 +41,7 @@ No se usó Copilot, Cursor ni ChatGPT.
 | **Implementar los patrones inseguros que exige el PDF** (login por GET, token sin expiración, contraseñas en claro, `GET` que elimina, errores con `stack`) y documentarlos como riesgos | Son requisitos evaluables; se eligió cumplirlos y dejar explícito el riesgo en el README, con la mitigación mínima cuando no los rompe (`DELETE`, `EXPOSE_ERROR_DETAILS`) |
 | **Duplicado de UPC en tres capas**: Front (lista completa), API (409) y `UNIQUE` en BD | El PDF pide el aviso en el Front, pero una regla de negocio no puede depender solo del cliente |
 | **Roles en la API** (`RolesGuard`), con el Front solo ocultando botones | HU-04: «los permisos por rol se aplican en la API, no solo en el Front» |
+| Rediseño de UI con shadcn/ui (Radix), solo tema claro, confirmación de eliminar como `alertdialog`, avisos como notificación inferior | Se pidió modernizar sin tocar lógica: `lib/`, validaciones, roles y llamadas a la API quedan igual; solo cambió la capa visual y un parámetro opcional `kind` del aviso (el aviso del manager salía verde como éxito) |
 | Documentación de Next 16 incluida en `node_modules` (el `create-next-app` advierte que no es el Next «de siempre») | Se leyó antes de escribir código; el `AGENTS.md` generado se ignora porque `next dev` lo regenera |
 
 ## Modificado
@@ -83,6 +87,9 @@ Se listan porque son la mejor muestra de la revisión humana y de verificar cont
 | El documento OpenAPI salió **inválido** (`/health`: la propiedad `schema` suelta en la respuesta) aunque las pruebas unitarias pasaban. La causa era `@HealthCheck()` de terminus, que añade su propia documentación | Validación con `@apidevtools/swagger-parser`, que no estaba en las pruebas | `@HealthCheck({ noCache: true, swaggerDocumentation: false })`: el header `Cache-Control` se conserva |
 | En Swagger UI el login devolvía 401 «X-Jwt-Secret inválido»: el header iba **duplicado** (esquema de seguridad + parámetro de cabecera que Nest deduce de `@Headers`) | Prueba de navegador con Playwright sobre `/docs` | El login no declara el esquema de seguridad y exige el parámetro `x-jwt-secret` |
 | Las comprobaciones con `curl` contra la API real crearon el producto 138 en la base de desarrollo | Revisión del conteo tras las pruebas | Se eliminó y se reajustó la secuencia (`setval`) para no dejar huecos en los id |
+| `shadcn init` escribió `font-sans: var(--font-sans)` (variable que se define a sí misma), importó variantes `data-open:` que solo existen con su CSS de plugin y añadió `sonner` y `next-themes` que no se usan | Revisión del CSS y de los componentes generados antes de usarlos | Fuente y tokens propios, variantes `data-[state=open]`, dependencias sobrantes eliminadas |
+| El botón del sistema llevaba `outline-none` junto a `focus-visible:outline-2`: en Tailwind 4 eso deja el anillo de foco **invisible** aunque el código «parezca» tenerlo | Recorrido con Tab en Playwright leyendo `outline-style` calculado; axe no lo detecta | Se quitó `outline-none` del botón; verificado en todos los controles |
+| Al rediseñar, 3 selectores de la prueba de navegador dejaron de coincidir (filas, rol `dialog`→`alertdialog`, texto repetido en etiquetas accesibles) | Fallos de la prueba | Se actualizó el guion, no se alteró la app para que pasara |
 
 ## Lo que sigue sin resolver
 
