@@ -1,7 +1,7 @@
 # Catálogo de Productos UPC
 
 Aplicación full-stack para administrar un catálogo de productos identificados por código UPC.
-Cumple la prueba técnica descrita en `PruebaTecnica_Productos_UPC.pdf`.
+Cumple la prueba técnica «Catálogo de Productos UPC» (el PDF del enunciado no se incluye en el repositorio).
 
 | Capa | Tecnología | Puerto |
 |---|---|---|
@@ -143,7 +143,7 @@ backend/    API NestJS (auth, products, catalog, load, health, common)
 frontend/   Next.js: login, listado, detalle, formulario crear/editar, eliminar
 data/       productos.csv (fuente de la carga inicial)
 ia/         Uso de IA: herramientas, prompts, planes y decisiones (README.md dentro)
-docker-compose.yml, .env, .env.example, PruebaTecnica_Productos_UPC.pdf
+docker-compose.yml, .env, .env.example
 ```
 
 ## Supuestos y decisiones

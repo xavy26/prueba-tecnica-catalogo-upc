@@ -7,3 +7,6 @@ coverage/
 # NO ignorar .env: el PDF exige versionarlo
 # Contexto local de graphify (se regenera)
 graphify-out/
+
+# Enunciado de la prueba: no se publica
+PruebaTecnica_Productos_UPC.pdf
