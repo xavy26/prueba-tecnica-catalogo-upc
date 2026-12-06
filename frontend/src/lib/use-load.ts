@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { ApiError } from "./api";
+import { useToken } from "./session";
 
 interface LoadState<T> {
   data: T | null;
@@ -13,8 +14,13 @@ interface LoadState<T> {
 export function useLoad<T>(load: () => Promise<T>) {
   const [state, setState] = useState<LoadState<T>>({ data: null, error: null, loading: true });
   const [attempt, setAttempt] = useState(0);
+  // Next 16 conserva (oculta) las pantallas ya visitadas: al cambiar de sesión hay que volver a pedir
+  // los datos y no mostrar los del usuario anterior.
+  const token = useToken();
 
   useEffect(() => {
+    // Sin sesión no se pide nada: AppShell redirige al login.
+    if (!token) return;
     let cancelled = false;
     load().then(
       (data) => !cancelled && setState({ data, error: null, loading: false }),
@@ -27,7 +33,7 @@ export function useLoad<T>(load: () => Promise<T>) {
     return () => {
       cancelled = true;
     };
-  }, [load, attempt]);
+  }, [load, attempt, token]);
 
   const reload = useCallback(() => {
     setState((s) => ({ ...s, loading: true }));
@@ -41,5 +47,7 @@ export function useLoad<T>(load: () => Promise<T>) {
     [],
   );
 
-  return { ...state, reload, setData };
+  return token
+    ? { ...state, reload, setData }
+    : { data: null, error: null, loading: true, reload, setData };
 }

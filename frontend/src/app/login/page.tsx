@@ -37,6 +37,8 @@ export default function LoginPage() {
     } catch (err) {
       // 401: la API indica si el usuario no existe o si la contraseña es incorrecta.
       setError(err instanceof ApiError ? err.messages.join(" ") : "No se pudo iniciar sesión.");
+    } finally {
+      // La pantalla puede quedar oculta pero viva (Next 16): no debe seguir en «Ingresando…».
       setBusy(false);
     }
   }
