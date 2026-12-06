@@ -13,7 +13,7 @@ export function AdminOnly({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (user && !allowed) {
-      flash.show("Tu rol (manager) solo permite consultar productos.");
+      flash.show("Tu rol (manager) solo permite consultar productos.", "info");
       router.replace("/products");
     }
   }, [user, allowed, flash, router]);

@@ -24,9 +24,13 @@ interface AuthContextValue {
   logout: () => void;
 }
 
+export type FlashKind = "success" | "info";
+
 interface FlashContextValue {
   message: string | null;
-  show: (message: string) => void;
+  /** Solo presentación: `success` (por defecto) o `info` (p. ej. un aviso de permisos). */
+  kind: FlashKind;
+  show: (message: string, kind?: FlashKind) => void;
   dismiss: () => void;
 }
 
@@ -57,17 +61,19 @@ function AuthProvider({ children }: { children: ReactNode }) {
 
 function FlashProvider({ children }: { children: ReactNode }) {
   const [message, setMessage] = useState<string | null>(null);
+  const [kind, setKind] = useState<FlashKind>("success");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const dismiss = useCallback(() => setMessage(null), []);
-  const show = useCallback((text: string) => {
+  const show = useCallback((text: string, nextKind: FlashKind = "success") => {
     setMessage(text);
+    setKind(nextKind);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setMessage(null), 6000);
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const value = useMemo(() => ({ message, show, dismiss }), [message, show, dismiss]);
+  const value = useMemo(() => ({ message, kind, show, dismiss }), [message, kind, show, dismiss]);
   return <FlashContext.Provider value={value}>{children}</FlashContext.Provider>;
 }
 

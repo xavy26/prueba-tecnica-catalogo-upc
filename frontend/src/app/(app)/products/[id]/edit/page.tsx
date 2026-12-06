@@ -5,7 +5,9 @@ import { useParams } from "next/navigation";
 import { useCallback } from "react";
 import { AdminOnly } from "@/components/admin-only";
 import { ProductForm } from "@/components/product-form";
-import { Alert, btn } from "@/components/ui";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { useLoad } from "@/lib/use-load";
 
@@ -16,13 +18,21 @@ export default function EditProductPage() {
 
   return (
     <AdminOnly>
-      {loading && <p className="text-sm text-stone-500">Cargando producto…</p>}
+      {loading && (
+        <div className="mx-auto max-w-3xl space-y-5" role="status">
+          <span className="sr-only">Cargando producto…</span>
+          <Skeleton className="h-6 w-40" />
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-48 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      )}
       {error && (
-        <div className="space-y-4">
+        <div className="mx-auto max-w-3xl space-y-4">
           <Alert>{error.messages.join(" ")}</Alert>
-          <Link href="/products" className={btn("secondary")}>
-            Volver al listado
-          </Link>
+          <Button asChild variant="outline">
+            <Link href="/products">Volver al listado</Link>
+          </Button>
         </div>
       )}
       {product && <ProductForm mode="edit" product={product} />}

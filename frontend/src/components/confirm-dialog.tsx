@@ -1,9 +1,21 @@
 "use client";
 
-import { useEffect, useRef, type ReactNode } from "react";
-import { btn } from "./ui";
+import type { ReactNode } from "react";
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 
-/** Confirmación modal (HU-02 CA8). Escape o clic fuera cancelan. */
+/**
+ * Confirmación modal de eliminación (HU-02 CA8). Escape cancela salvo mientras se elimina.
+ * Es un `alertdialog`: el foco inicial cae en «Cancelar» y no se cierra al hacer clic fuera.
+ */
 export function ConfirmDialog({
   title,
   children,
@@ -19,40 +31,22 @@ export function ConfirmDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const cancelRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    cancelRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onCancel();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [busy, onCancel]);
-
   return (
-    <div
-      className="fixed inset-0 z-10 flex items-center justify-center bg-stone-900/40 p-4"
-      onClick={() => !busy && onCancel()}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="confirm-title"
-        className="w-full max-w-md rounded-lg bg-white p-5 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h2 id="confirm-title" className="text-base font-semibold">
-          {title}
-        </h2>
-        <div className="mt-2 text-sm text-stone-700">{children}</div>
-        <div className="mt-5 flex justify-end gap-2">
-          <button ref={cancelRef} type="button" disabled={busy} onClick={onCancel} className={btn("secondary")}>
-            Cancelar
-          </button>
-          <button type="button" disabled={busy} onClick={onConfirm} className={btn("danger")}>
+    <AlertDialog open onOpenChange={(open) => !open && !busy && onCancel()}>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{title}</AlertDialogTitle>
+          <AlertDialogDescription asChild>
+            <div className="space-y-3">{children}</div>
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+          <Button type="button" variant="destructive" disabled={busy} onClick={onConfirm}>
             {busy ? "Eliminando…" : confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }

@@ -12,5 +12,7 @@ export default function Home() {
     if (ready) router.replace(user ? "/products" : "/login");
   }, [ready, user, router]);
 
-  return <p className="p-8 text-sm text-stone-500">Cargando…</p>;
+  return <p className="p-8 text-sm text-muted-foreground" role="status">
+      Cargando…
+    </p>;
 }

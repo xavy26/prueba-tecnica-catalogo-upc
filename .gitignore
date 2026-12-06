@@ -10,3 +10,6 @@ graphify-out/
 
 # Enunciado de la prueba: no se publica
 PruebaTecnica_Productos_UPC.pdf
+
+# Capturas de revisión de diseño (se regeneran)
+.impeccable/review/

@@ -2,9 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { ScanBarcodeIcon } from "lucide-react";
+import { Field } from "@/components/field";
 import { useAuth } from "@/components/providers";
-import { Alert, btn, Field, inputClass } from "@/components/ui";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { ApiError } from "@/lib/api";
+
+const DEPARTMENTS = ["BEB", "LAC", "LIM", "PAN", "SNK"];
 
 const TEST_USERS = [
   { username: "admin@prueba.local", password: "Admin123!", label: "admin (CRUD completo)" },
@@ -44,64 +50,85 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex flex-1 items-center justify-center p-4">
-      <div className="w-full max-w-sm space-y-5">
-        <div>
-          <h1 className="text-xl font-semibold tracking-tight">Catálogo de Productos UPC</h1>
-          <p className="mt-1 text-sm text-stone-600">Inicia sesión para consultar el catálogo.</p>
+    <main className="flex flex-1 items-center justify-center px-4 py-10 sm:py-16">
+      <div className="w-full max-w-md space-y-6">
+        <div className="space-y-3">
+          <span className="flex size-10 items-center justify-center rounded-lg bg-foreground text-background">
+            <ScanBarcodeIcon className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="condensed text-2xl font-semibold tracking-tight">Catálogo de Productos UPC</h1>
+            <p className="mt-1 text-sm text-muted-foreground">Inicia sesión para consultar el catálogo.</p>
+          </div>
         </div>
 
-        <form onSubmit={onSubmit} noValidate className="space-y-4 rounded-lg border border-stone-200 bg-white p-5">
+        <div className="overflow-hidden rounded-lg border border-border bg-card">
+        {/* Los cinco departamentos reales del catálogo, como la franja de una etiqueta de góndola. */}
+        <ul aria-label="Departamentos del catálogo" className="grid grid-cols-5 text-center text-xs font-semibold tracking-wide text-white">
+          {DEPARTMENTS.map((d) => (
+            <li key={d} data-dept={d} className="bg-dept py-1.5">
+              {d}
+            </li>
+          ))}
+        </ul>
+        <form onSubmit={onSubmit} noValidate className="space-y-5 p-5 sm:p-6">
           {error && <Alert>{error}</Alert>}
           <Field label="Usuario" htmlFor="username">
-            <input
+            <Input
               id="username"
               autoComplete="username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className={inputClass()}
               placeholder="correo@prueba.local"
             />
           </Field>
           <Field label="Contraseña" htmlFor="password">
-            <input
+            <Input
               id="password"
               type="password"
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={inputClass()}
             />
           </Field>
-          <button type="submit" disabled={busy} className={`${btn("primary")} w-full`}>
+          <Button type="submit" size="lg" disabled={busy} className="w-full">
             {busy ? "Ingresando…" : "Ingresar"}
-          </button>
+          </Button>
         </form>
+        </div>
 
-        <div className="rounded-lg border border-dashed border-stone-300 p-4 text-xs text-stone-600">
-          <p className="font-medium text-stone-700">Credenciales de prueba</p>
-          <ul className="mt-2 space-y-1.5">
+        <section
+          aria-labelledby="test-users"
+          className="rounded-lg border border-dashed border-border-strong p-4 text-sm"
+        >
+          <h2 id="test-users" className="font-medium">
+            Credenciales de prueba
+          </h2>
+          <ul className="mt-2 divide-y divide-border">
             {TEST_USERS.map((u) => (
-              <li key={u.username} className="flex items-center justify-between gap-2">
-                <span>
-                  <span className="font-mono">{u.username}</span> · {u.label}
+              <li key={u.username} className="flex items-center justify-between gap-3 py-1.5">
+                <span className="min-w-0 text-muted-foreground">
+                  <span className="block truncate font-medium text-foreground">{u.username}</span>
+                  {u.label}
                 </span>
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     setUsername(u.username);
                     setPassword(u.password);
                     setError(null);
                   }}
-                  className="shrink-0 font-medium text-accent underline-offset-2 hover:underline"
                 >
                   Usar
-                </button>
+                  <span className="sr-only"> {u.username}</span>
+                </Button>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

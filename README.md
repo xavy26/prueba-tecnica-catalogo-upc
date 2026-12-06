@@ -7,7 +7,7 @@ Cumple la prueba técnica «Catálogo de Productos UPC» (el PDF del enunciado n
 |---|---|---|
 | Base de datos | PostgreSQL 16 (`docker-compose.yml`) | 5432 |
 | API | Node.js + NestJS 11 + TypeORM | 3000 |
-| Front | React + Next.js 16 (App Router) + Tailwind | 3001 |
+| Front | React + Next.js 16 (App Router) + Tailwind + shadcn/ui | 3001 |
 
 ## Requisitos
 
@@ -156,7 +156,7 @@ docker compose exec api node dist/load/load.cli.js   # carga inicial dentro del 
 
 ```
 backend/    API NestJS (auth, products, catalog, load, health, common, docs = Swagger)
-frontend/   Next.js: login, listado, detalle, formulario crear/editar, eliminar
+frontend/   Next.js + shadcn/ui: login, listado, detalle, formulario crear/editar, eliminar (sistema de diseño en frontend/README.md)
 data/       productos.csv (fuente de la carga inicial)
 ia/         Uso de IA: herramientas, prompts, planes y decisiones (README.md dentro)
 docker-compose.yml, .env, .env.example

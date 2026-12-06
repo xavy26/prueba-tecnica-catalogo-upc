@@ -3,12 +3,18 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { api, ApiError } from "@/lib/api";
 import { nowIsoUtc } from "@/lib/format";
 import type { Product, ProductInput, SubCategory } from "@/lib/types";
 import { useLoad } from "@/lib/use-load";
+import { CategoryTag } from "./category-tag";
+import { Field } from "./field";
+import { BackLink } from "./page-header";
 import { useAuth, useFlash } from "./providers";
-import { Alert, btn, Field, inputClass } from "./ui";
 
 type Props = { mode: "create" } | { mode: "edit"; product: Product };
 
@@ -38,6 +44,12 @@ function validate(values: ProductInput): Errors {
   if (!values.categoryCode) errors.categoryCode = "La Categoría es obligatoria (categoryCode).";
   if (!values.subCategoryCode) errors.subCategoryCode = "La SubCategoría es obligatoria (subCategoryCode).";
   return errors;
+}
+
+/** Lleva el foco al primer campo con error para que teclado y lectores de pantalla lo encuentren. */
+function focusFirstInvalid(errors: Errors) {
+  const first = FIELD_NAMES.find((f) => errors[f]);
+  if (first) requestAnimationFrame(() => document.getElementById(first)?.focus());
 }
 
 export function ProductForm(props: Props) {
@@ -116,6 +128,7 @@ export function ProductForm(props: Props) {
     const localErrors = validate(values);
     if (Object.keys(localErrors).length) {
       setErrors(localErrors);
+      focusFirstInvalid(localErrors);
       return;
     }
 
@@ -128,6 +141,7 @@ export function ProductForm(props: Props) {
         setErrors({
           upcCode: `El código ${values.upcCode} ya existe en el catálogo (${duplicate.upcDescription || `producto #${duplicate.id}`}).`,
         });
+        focusFirstInvalid({ upcCode: "x" });
         setBusy(false);
         return;
       }
@@ -145,6 +159,7 @@ export function ProductForm(props: Props) {
       }
       if (err.status === 409) {
         setErrors({ upcCode: err.messages.join(" ") });
+        focusFirstInvalid({ upcCode: "x" });
         return;
       }
       if (err.status === 400) {
@@ -156,6 +171,7 @@ export function ProductForm(props: Props) {
           else rest.push(m);
         }
         setErrors(mapped);
+        focusFirstInvalid(mapped);
         if (rest.length) setFormError(rest.join(" "));
         return;
       }
@@ -170,118 +186,131 @@ export function ProductForm(props: Props) {
   });
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-lg font-semibold tracking-tight">{editing ? "Editar producto" : "Nuevo producto"}</h1>
-        <Link href="/products" className="text-sm font-medium text-accent hover:underline">
-          ← Volver al listado
-        </Link>
+    <div className="mx-auto max-w-3xl space-y-5">
+      <BackLink />
+      <div>
+        <h1 className="condensed text-2xl font-semibold tracking-tight md:text-[1.75rem] md:leading-9">
+          {editing ? "Editar producto" : "Nuevo producto"}
+        </h1>
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          Los campos con <span className="text-destructive" aria-hidden="true">*</span>
+          <span className="sr-only">asterisco</span> son obligatorios.
+        </p>
       </div>
 
-      <form onSubmit={onSubmit} noValidate className="space-y-5 rounded-lg border border-stone-200 bg-white p-5">
+      <form onSubmit={onSubmit} noValidate className="space-y-6">
         {formError && <Alert>{formError}</Alert>}
         {categoriesError && <Alert>{categoriesError.messages.join(" ")}</Alert>}
 
-        <Field label="UpcDescription" htmlFor="upcDescription" error={errors.upcDescription}>
-          <input
-            id="upcDescription"
-            value={upcDescription}
-            onChange={(e) => setUpcDescription(e.target.value)}
-            maxLength={255}
-            className={inputClass(!!errors.upcDescription)}
-            {...aria("upcDescription")}
-          />
-        </Field>
+        <section className="space-y-5 rounded-lg border border-border bg-card p-4 sm:p-5">
+          <h2 className="text-base font-semibold tracking-tight">Producto</h2>
 
-        <Field label="UpcCode" htmlFor="upcCode" required error={errors.upcCode} hint="12 dígitos. Debe ser único en el catálogo.">
-          <input
-            id="upcCode"
-            inputMode="numeric"
-            value={upcCode}
-            onChange={(e) => {
-              setUpcCode(e.target.value);
-              setErrors((x) => ({ ...x, upcCode: undefined }));
-            }}
-            maxLength={12}
-            className={`${inputClass(!!errors.upcCode)} font-mono`}
-            {...aria("upcCode")}
-          />
-        </Field>
-
-        <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Categoría" htmlFor="categoryCode" required error={errors.categoryCode}>
-            <select
-              id="categoryCode"
-              value={categoryCode}
-              onChange={(e) => onCategoryChange(e.target.value)}
-              className={inputClass(!!errors.categoryCode)}
-              {...aria("categoryCode")}
-            >
-              <option value="">Selecciona una categoría</option>
-              {categories?.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+          <Field label="UpcDescription" htmlFor="upcDescription" error={errors.upcDescription}>
+            <Input
+              id="upcDescription"
+              value={upcDescription}
+              onChange={(e) => setUpcDescription(e.target.value)}
+              maxLength={255}
+              {...aria("upcDescription")}
+            />
           </Field>
 
-          <Field
-            label="SubCategoría"
-            htmlFor="subCategoryCode"
-            required
-            error={errors.subCategoryCode ?? subsError ?? undefined}
-          >
-            <select
-              id="subCategoryCode"
-              value={subCategoryCode}
-              disabled={!categoryCode || loadingSubs}
+          <Field label="UpcCode" htmlFor="upcCode" required error={errors.upcCode} hint="12 dígitos. Debe ser único en el catálogo.">
+            <Input
+              id="upcCode"
+              inputMode="numeric"
+              autoComplete="off"
+              value={upcCode}
               onChange={(e) => {
-                setSubCategoryCode(e.target.value);
-                setErrors((x) => ({ ...x, subCategoryCode: undefined }));
+                setUpcCode(e.target.value);
+                setErrors((x) => ({ ...x, upcCode: undefined }));
               }}
-              className={inputClass(!!errors.subCategoryCode)}
-              {...aria("subCategoryCode")}
-            >
-              <option value="">
-                {!categoryCode ? "Elige primero una categoría" : loadingSubs ? "Cargando…" : "Selecciona una subcategoría"}
-              </option>
-              {subOptions.map((s) => (
-                <option key={s.code} value={s.code}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
+              maxLength={12}
+              className="tnum tracking-wide sm:max-w-xs"
+              {...aria("upcCode")}
+            />
           </Field>
-        </div>
+        </section>
 
-        <fieldset className="space-y-4 rounded-md bg-stone-50 p-4">
-          <legend className="px-1 text-xs font-medium uppercase tracking-wide text-stone-500">
-            Auditoría (se registra tal como la ves)
-          </legend>
+        <section className="space-y-5 rounded-lg border border-border bg-card p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-base font-semibold tracking-tight">Clasificación</h2>
+            {categoryCode && <CategoryTag code={categoryCode} tone="solid" />}
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2">
+            <Field label="Categoría" htmlFor="categoryCode" required error={errors.categoryCode}>
+              <NativeSelect
+                id="categoryCode"
+                value={categoryCode}
+                onChange={(e) => onCategoryChange(e.target.value)}
+                {...aria("categoryCode")}
+              >
+                <option value="">Selecciona una categoría</option>
+                {categories?.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+
+            <Field
+              label="SubCategoría"
+              htmlFor="subCategoryCode"
+              required
+              error={errors.subCategoryCode ?? subsError ?? undefined}
+            >
+              <NativeSelect
+                id="subCategoryCode"
+                value={subCategoryCode}
+                disabled={!categoryCode || loadingSubs}
+                onChange={(e) => {
+                  setSubCategoryCode(e.target.value);
+                  setErrors((x) => ({ ...x, subCategoryCode: undefined }));
+                }}
+                {...aria("subCategoryCode")}
+              >
+                <option value="">
+                  {!categoryCode ? "Elige primero una categoría" : loadingSubs ? "Cargando…" : "Selecciona una subcategoría"}
+                </option>
+                {subOptions.map((s) => (
+                  <option key={s.code} value={s.code}>
+                    {s.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+          </div>
+        </section>
+
+        <fieldset className="space-y-4 rounded-lg border border-border bg-muted/60 p-4 sm:p-5">
+          <legend className="float-left w-full text-base font-semibold tracking-tight">Auditoría</legend>
+          <p className="clear-both text-sm text-muted-foreground">
+            Solo lectura: se registra tal como la ves al guardar.
+          </p>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="DateAdded" htmlFor="dateAdded" error={errors.dateAdded}>
-              <input id="dateAdded" readOnly value={audit.dateAdded} className={`${inputClass(!!errors.dateAdded)} font-mono`} />
+              <Input id="dateAdded" readOnly value={audit.dateAdded} className="tnum" {...aria("dateAdded")} />
             </Field>
             <Field label="AddedBy" htmlFor="addedBy" error={errors.addedBy}>
-              <input id="addedBy" readOnly value={audit.addedBy} className={inputClass(!!errors.addedBy)} />
+              <Input id="addedBy" readOnly value={audit.addedBy} {...aria("addedBy")} />
             </Field>
             <Field label="UpdatedDate" htmlFor="updatedDate" error={errors.updatedDate}>
-              <input id="updatedDate" readOnly value={audit.updatedDate} className={`${inputClass(!!errors.updatedDate)} font-mono`} />
+              <Input id="updatedDate" readOnly value={audit.updatedDate} className="tnum" {...aria("updatedDate")} />
             </Field>
             <Field label="ModifiedBy" htmlFor="modifiedBy" error={errors.modifiedBy}>
-              <input id="modifiedBy" readOnly value={audit.modifiedBy} className={inputClass(!!errors.modifiedBy)} />
+              <Input id="modifiedBy" readOnly value={audit.modifiedBy} {...aria("modifiedBy")} />
             </Field>
           </div>
         </fieldset>
 
-        <div className="flex justify-end gap-2">
-          <Link href="/products" className={btn("secondary")}>
-            Cancelar
-          </Link>
-          <button type="submit" disabled={busy} className={btn("primary")}>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button asChild variant="outline">
+            <Link href="/products">Cancelar</Link>
+          </Button>
+          <Button type="submit" disabled={busy}>
             {busy ? "Guardando…" : editing ? "Guardar cambios" : "Crear producto"}
-          </button>
+          </Button>
         </div>
       </form>
     </div>
